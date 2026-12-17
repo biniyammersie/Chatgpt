@@ -254,7 +254,7 @@ function App() {
     try {
       setError("");
 
-      const response = await axios.post(`${API_BASE_URL}/chat`);
+      const response = await axios.post(`${API_BASE_URL}/chat`, {});
 
       if (response.data.success) {
         const newChat = response.data.data;
@@ -271,7 +271,9 @@ function App() {
       }
     } catch (err) {
       console.error("Error creating chat:", err.response?.data || err.message);
-      setError("Failed to create a new chat.");
+      setError(
+        err.response?.data?.message || "Failed to create a new chat.",
+      );
     }
   };
 
