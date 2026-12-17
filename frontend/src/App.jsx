@@ -196,8 +196,11 @@ function App() {
         );
 
         if (isMounted && err.response?.status !== 401) {
+          const detail = err.response?.data?.message || err.message;
           setError(
-            "Unable to connect to the server. Check your backend and API URL.",
+            detail
+              ? `Unable to connect to the server (${detail}).`
+              : "Unable to connect to the server. Check your backend and API URL.",
           );
         }
       } finally {
