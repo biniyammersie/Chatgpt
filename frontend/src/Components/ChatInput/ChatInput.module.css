@@ -3,12 +3,13 @@
   max-width: 800px;
   margin: 0 auto;
   width: 100%;
+  flex-shrink: 0;
 }
 
 /* ADDED: less side padding so the input bar doesn't feel cramped on phones */
 @media (max-width: 600px) {
   .container {
-    padding: 10px 12px;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   }
 
   .form {
