@@ -1,7 +1,6 @@
 
 
 import express from "express";
-import { requireAuth } from "../../middleware/auth.middleware.js";
 
 import {
   createConversationController,
@@ -15,8 +14,6 @@ import {
 } from "./controller/chat.controller.js";
 
 const chatRouter = express.Router();
-
-chatRouter.use(requireAuth);
 
 chatRouter.get("/", listChatsController);
 chatRouter.get("/search", searchChatsController);

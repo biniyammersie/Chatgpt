@@ -8,11 +8,10 @@ const geminiClient = new GoogleGenAI({
 });
 
 // Create a new chat
-export async function createChatService(userId) {
-  const [result] = await db.execute(
-    "INSERT INTO chats (title, user_id) VALUES (?, ?)",
-    ["New chat", userId],
-  );
+export async function createChatService() {
+  const [result] = await db.execute("INSERT INTO chats (title) VALUES (?)", [
+    "New chat",
+  ]);
 
   return {
     id: result.insertId,
@@ -20,22 +19,20 @@ export async function createChatService(userId) {
   };
 }
 
-// Get all chats for the logged-in user
-export async function listChatsService(userId) {
+// Get all chats
+export async function listChatsService() {
   const [rows] = await db.execute(
-    "SELECT id, title, created_at FROM chats WHERE user_id = ? ORDER BY id DESC",
-    [userId],
+    "SELECT id, title, created_at FROM chats ORDER BY id DESC",
   );
 
   return rows;
 }
 
 // Delete a chat and its conversations
-export async function deleteChatService(chatId, userId) {
-  const [chatRows] = await db.execute(
-    "SELECT id FROM chats WHERE id = ? AND user_id = ?",
-    [chatId, userId],
-  );
+export async function deleteChatService(chatId) {
+  const [chatRows] = await db.execute("SELECT id FROM chats WHERE id = ?", [
+    chatId,
+  ]);
 
   if (chatRows.length === 0) {
     const error = new Error("Chat not found");
@@ -45,34 +42,13 @@ export async function deleteChatService(chatId, userId) {
 
   await db.execute("DELETE FROM conversations WHERE chat_id = ?", [chatId]);
 
-  await db.execute("DELETE FROM chats WHERE id = ? AND user_id = ?", [
-    chatId,
-    userId,
-  ]);
+  await db.execute("DELETE FROM chats WHERE id = ?", [chatId]);
 
   return { id: Number(chatId) };
 }
 
-// Verify chat ownership
-async function assertChatOwnedByUser(chatId, userId) {
-  const [chatRows] = await db.execute(
-    "SELECT id, title FROM chats WHERE id = ? AND user_id = ? LIMIT 1",
-    [chatId, userId],
-  );
-
-  if (!chatRows[0]) {
-    const error = new Error("Chat not found.");
-    error.status = 404;
-    throw error;
-  }
-
-  return chatRows[0];
-}
-
 // Get conversations for one chat
-export async function getRecentConversationRows(chatId, userId, limit = 100) {
-  await assertChatOwnedByUser(chatId, userId);
-
+export async function getRecentConversationRows(chatId, limit = 100) {
   const safeLimit = Math.max(
     1,
     Math.min(Number.parseInt(limit, 10) || 100, 100),
@@ -145,17 +121,27 @@ async function generateAssistantAnswer({ historyRows, question }) {
 }
 
 // Main conversation service
-export async function createConversationService(chatId, userId, question) {
+export async function createConversationService(chatId, question) {
   if (!question || !question.trim()) {
     const error = new Error("Question is required.");
     error.status = 400;
     throw error;
   }
 
-  await assertChatOwnedByUser(chatId, userId);
+  // Check if chat exists
+  const [chatRows] = await db.execute(
+    "SELECT id, title FROM chats WHERE id = ? LIMIT 1",
+    [chatId],
+  );
+
+  if (!chatRows[0]) {
+    const error = new Error("Chat not found.");
+    error.status = 404;
+    throw error;
+  }
 
   // Get previous messages
-  const historyRows = await getRecentConversationRows(chatId, userId, 10);
+  const historyRows = await getRecentConversationRows(chatId, 10);
 
   // Save user's question
   const [userResult] = await db.execute(
@@ -203,19 +189,12 @@ export async function createConversationService(chatId, userId, question) {
 }
 
 // Update a single message's content
-export async function updateConversationService(
-  chatId,
-  userId,
-  messageId,
-  content,
-) {
+export async function updateConversationService(chatId, messageId, content) {
   if (!content || !content.trim()) {
     const error = new Error("Message content is required.");
     error.status = 400;
     throw error;
   }
-
-  await assertChatOwnedByUser(chatId, userId);
 
   const [rows] = await db.execute(
     "SELECT id FROM conversations WHERE id = ? AND chat_id = ? LIMIT 1",
@@ -237,9 +216,7 @@ export async function updateConversationService(
 }
 
 // Delete a single message
-export async function deleteConversationService(chatId, userId, messageId) {
-  await assertChatOwnedByUser(chatId, userId);
-
+export async function deleteConversationService(chatId, messageId) {
   const [rows] = await db.execute(
     "SELECT id FROM conversations WHERE id = ? AND chat_id = ? LIMIT 1",
     [messageId, chatId],
@@ -259,8 +236,8 @@ export async function deleteConversationService(chatId, userId, messageId) {
   return { id: Number(messageId), chatId: Number(chatId) };
 }
 
-// Search across all chats and messages for the logged-in user
-export async function searchChatsService(userId, query) {
+// Search across all chats and messages
+export async function searchChatsService(query) {
   const q = (query || "").trim();
   if (!q) return [];
 
@@ -269,10 +246,10 @@ export async function searchChatsService(userId, query) {
     `SELECT c.id AS messageId, c.chat_id AS chatId, ch.title AS chatTitle, c.role, c.content, c.created_at AS createdAt
      FROM conversations c
      INNER JOIN chats ch ON ch.id = c.chat_id
-     WHERE ch.user_id = ? AND (c.content LIKE ? OR ch.title LIKE ?)
+     WHERE c.content LIKE ? OR ch.title LIKE ?
      ORDER BY c.id DESC
      LIMIT 30`,
-    [userId, likePattern, likePattern],
+    [likePattern, likePattern],
   );
 
   return rows;
