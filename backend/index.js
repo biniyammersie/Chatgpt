@@ -48,12 +48,40 @@ app.use("/api", mainRouter);
 // Final middleware for error handling
 app.use(errorHandler);
 
+async function ensureTablesExist() {
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS chats (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(255) NOT NULL DEFAULT 'New chat',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS conversations (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      chat_id BIGINT UNSIGNED NOT NULL,
+      role ENUM('user', 'assistant') NOT NULL,
+      content TEXT NOT NULL,
+      token_count INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_conversations_chat
+        FOREIGN KEY (chat_id)
+        REFERENCES chats(id)
+        ON DELETE CASCADE,
+      INDEX idx_conversations_chat_id (chat_id)
+    )
+  `);
+}
+
 async function startserver() {
   try {
     const connection = await db.getConnection();
     connection.release(); // Not to hold the connection
 
     console.log("DB connected!");
+    await ensureTablesExist();
+    console.log("DB tables verified!");
 
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
