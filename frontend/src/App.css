@@ -12,15 +12,13 @@ body,
 #root {
     width: 100%;
     height: 100%;
+    overflow: hidden;
 }
 
 body {
     font-family: "Inter", sans-serif;
     background-color: var(--bg-main);
     color: var(--text-primary);
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
 }
 
 /* CSS Variables */
@@ -50,8 +48,7 @@ body {
 .app {
     display: flex;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     overflow: hidden;
 }
 
@@ -61,8 +58,8 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
+    overflow: hidden;
     position: relative;
 }
 
