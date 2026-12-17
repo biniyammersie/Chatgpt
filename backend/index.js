@@ -14,9 +14,7 @@ app.use(express.json());
 
 // Allow requests from local dev ports and deployed frontend URL
 const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL || "http://localhost:5173",
 ].filter(Boolean);
 
 app.use(
