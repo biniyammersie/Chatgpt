@@ -50,12 +50,31 @@ app.use(errorHandler);
 
 async function ensureTablesExist() {
   await db.execute(`
-    CREATE TABLE IF NOT EXISTS chats (
+    CREATE TABLE IF NOT EXISTS users (
       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-      title VARCHAR(255) NOT NULL DEFAULT 'New chat',
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS chats (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NULL,
+      title VARCHAR(255) NOT NULL DEFAULT 'New chat',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_chats_user_id (user_id)
+    )
+  `);
+
+  const [userCol] = await db.execute("SHOW COLUMNS FROM chats LIKE 'user_id'");
+  if (userCol.length === 0) {
+    await db.execute(
+      "ALTER TABLE chats ADD COLUMN user_id BIGINT UNSIGNED NULL, ADD INDEX idx_chats_user_id (user_id)",
+    );
+  }
 
   await db.execute(`
     CREATE TABLE IF NOT EXISTS conversations (

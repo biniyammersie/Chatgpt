@@ -8,7 +8,16 @@ export default function ChatInput({ handleSendMessage, isLoading }) {
   const [attachedFile, setAttachedFile] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
   const recognitionRef = useRef(null);
+
+  // Auto-resize textarea as text wraps onto new lines
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
 
   // ADDED: set up the browser's SpeechRecognition engine once on mount
   useEffect(() => {
@@ -37,7 +46,14 @@ export default function ChatInput({ handleSendMessage, isLoading }) {
 
     recognitionRef.current = recognition;
 
-    return () => recognition.stop();
+    const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
+    }
+  };
+
+  return () => recognition.stop();
   }, []);
 
   // ADDED: mic button now actually starts/stops voice capture
@@ -88,6 +104,13 @@ export default function ChatInput({ handleSendMessage, isLoading }) {
     setAttachedFile(null);
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
+    }
+  };
+
   return (
     <div className={`${styles.container} ${styles.background_5}`}>
       {/* ADDED: preview chip for the currently attached file */}
@@ -126,12 +149,14 @@ export default function ChatInput({ handleSendMessage, isLoading }) {
           <Plus size={20} />
         </button>
 
-        <input
-          type="text"
+        <textarea
+          ref={textareaRef}
+          rows={1}
           className={styles.input}
           placeholder="Ask anything"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
           disabled={isLoading}
         />
 

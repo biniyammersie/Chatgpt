@@ -25,10 +25,11 @@
 .form {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   background-color: var(--bg-input);
   border-radius: 24px;
-  padding: 8px 16px;
+  padding: 8px 14px;
+  gap: 4px;
 }
 
 .icon {
@@ -113,9 +114,15 @@
   border: none;
   color: var(--text-primary);
   font-size: 16px;
-  padding: 12px;
+  line-height: 1.5;
+  padding: 8px 10px;
   outline: none;
   font-family: inherit;
+  resize: none;
+  overflow-y: auto;
+  max-height: 160px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .input::placeholder {
