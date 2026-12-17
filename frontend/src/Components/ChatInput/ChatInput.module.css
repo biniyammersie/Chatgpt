@@ -8,7 +8,16 @@
 /* ADDED: less side padding so the input bar doesn't feel cramped on phones */
 @media (max-width: 600px) {
   .container {
-    padding: 12px;
+    padding: 10px 12px;
+  }
+
+  .form {
+    padding: 6px 10px;
+  }
+
+  .input {
+    padding: 10px 8px;
+    font-size: 15px;
   }
 }
 
@@ -98,6 +107,7 @@
 
 .input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   color: var(--text-primary);
@@ -118,6 +128,7 @@
   border-radius: 50%;
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

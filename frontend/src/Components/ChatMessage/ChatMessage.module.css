@@ -272,8 +272,19 @@
     gap: 10px;
   }
 
-  .content {
+  .body {
     max-width: 88%;
+  }
+
+  .content {
     font-size: 14px;
+  }
+
+  .editBox {
+    min-width: 0;
+  }
+
+  .actions {
+    opacity: 0.9;
   }
 }

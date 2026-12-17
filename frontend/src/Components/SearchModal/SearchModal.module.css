@@ -6,7 +6,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 12vh;
+  padding: 12vh 16px 16px;
   z-index: 50;
 }
 
@@ -14,10 +14,11 @@
   width: 100%;
   max-width: 560px;
   background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   overflow: hidden;
-  max-height: 60vh;
+  max-height: 75dvh;
   display: flex;
   flex-direction: column;
 }
