@@ -1,0 +1,283 @@
+.message {
+  display: flex;
+  padding: 0 24px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 16px;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar.user {
+  background-color: #3b82f6;
+}
+
+.avatar.assistant {
+  background-color: #10a37f;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 80%;
+  min-width: 0;
+}
+
+.message.user .body {
+  align-items: flex-end;
+}
+
+.message.assistant .body {
+  max-width: 100%;
+  flex: 1;
+}
+
+.content {
+  background-color: var(--bg-input);
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message.assistant .content {
+  background-color: transparent;
+  padding: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
+}
+
+.message:hover .actions,
+.actions:focus-within {
+  opacity: 1;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.actionBtn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.deleteActionBtn:hover {
+  color: #f87171;
+}
+
+.editBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 260px;
+  width: 100%;
+}
+
+.editTextarea {
+  width: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.editTextarea:focus {
+  border-color: var(--accent-color);
+}
+
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancelBtn,
+.saveBtn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+}
+
+.cancelBtn {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.cancelBtn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.saveBtn {
+  background-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.saveBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Markdown Styles */
+.markdownBody {
+  font-family: inherit;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.markdownBody p {
+  margin-bottom: 16px;
+}
+
+.markdownBody p:last-child {
+  margin-bottom: 0;
+}
+
+.markdownBody h1,
+.markdownBody h2,
+.markdownBody h3,
+.markdownBody h4,
+.markdownBody h5,
+.markdownBody h6 {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.markdownBody h1 {
+  font-size: 2em;
+}
+.markdownBody h2 {
+  font-size: 1.5em;
+}
+.markdownBody h3 {
+  font-size: 1.25em;
+}
+
+.markdownBody ul,
+.markdownBody ol {
+  margin-top: 8px;
+  margin-bottom: 16px;
+  padding-left: 2em;
+}
+
+.markdownBody li {
+  margin-bottom: 8px;
+}
+
+.markdownBody li > p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.markdownBody a {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.markdownBody a:hover {
+  text-decoration: underline;
+}
+
+.markdownBody blockquote {
+  margin: 0 0 16px 0;
+  padding: 0 1em;
+  color: var(--text-secondary);
+  border-left: 0.25em solid var(--border-color);
+}
+
+.markdownBody code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 85%;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    SF Mono,
+    Menlo,
+    Consolas,
+    Liberation Mono,
+    monospace;
+}
+
+.markdownBody pre {
+  padding: 16px;
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: #0d0d0d;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.markdownBody pre code {
+  display: inline;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  line-height: inherit;
+  word-wrap: normal;
+  background-color: transparent;
+  border: 0;
+}
+
+/* ADDED: tighter spacing and wider bubbles on small screens */
+@media (max-width: 600px) {
+  .message {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .content {
+    max-width: 88%;
+    font-size: 14px;
+  }
+}
