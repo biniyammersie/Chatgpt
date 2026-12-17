@@ -7,32 +7,18 @@ import MessageList from "./Components/MessageList/MessageList.jsx";
 import ChatInput from "./Components/ChatInput/ChatInput.jsx";
 import SearchModal from "./Components/SearchModal/SearchModal.jsx";
 import Toast from "./Components/Toast/Toast.jsx";
-import AuthPage from "./Components/Auth/AuthPage.jsx";
 
 import "./App.css";
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
 
-function loadStoredAuth() {
-  try {
-    const token = localStorage.getItem("auth_token");
-    const rawUser = localStorage.getItem("auth_user");
-    const user = rawUser ? JSON.parse(rawUser) : null;
-    if (token && user) return { token, user };
-  } catch {
-    // ignore corrupted storage
-  }
-  return { token: null, user: null };
-}
-
 function App() {
-  const [auth, setAuth] = useState(loadStoredAuth);
   const [conversations, setConversations] = useState([]);
   const [chats, setChats] = useState([]);
   const [currentChatId, setCurrentChatId] = useState(null);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [error, setError] = useState("");
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -43,8 +29,6 @@ function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("theme") || "dark",
   );
-
-  const messagesEndRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -62,50 +46,11 @@ function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("auth_user");
-    delete axios.defaults.headers.common.Authorization;
-    setAuth({ token: null, user: null });
-    setChats([]);
-    setConversations([]);
-    setCurrentChatId(null);
-    setError("");
-  }, []);
-
-  // Attach token to axios and handle 401 responses globally
-  useEffect(() => {
-    if (auth.token) {
-      axios.defaults.headers.common.Authorization = `Bearer ${auth.token}`;
-    } else {
-      delete axios.defaults.headers.common.Authorization;
-    }
-
-    const interceptorId = axios.interceptors.response.use(
-      (response) => response,
-      (err) => {
-        if (err.response?.status === 401 && auth.token) {
-          handleLogout();
-        }
-        return Promise.reject(err);
-      },
-    );
-
-    return () => {
-      axios.interceptors.response.eject(interceptorId);
-    };
-  }, [auth.token, handleLogout]);
-
-  const handleAuthSuccess = ({ token, user }) => {
-    localStorage.setItem("auth_token", token);
-    localStorage.setItem("auth_user", JSON.stringify(user));
-    axios.defaults.headers.common.Authorization = `Bearer ${token}`;
-    setAuth({ token, user });
-  };
-
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
+
+  const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -144,8 +89,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!auth.token) return;
-
     let isMounted = true;
 
     const initializeApp = async () => {
@@ -195,12 +138,9 @@ function App() {
           err.response?.data || err.message,
         );
 
-        if (isMounted && err.response?.status !== 401) {
-          const detail = err.response?.data?.message || err.message;
+        if (isMounted) {
           setError(
-            detail
-              ? `Unable to connect to the server (${detail}).`
-              : "Unable to connect to the server. Check your backend and API URL.",
+            "Unable to connect to the server. Check your backend and API URL.",
           );
         }
       } finally {
@@ -215,7 +155,7 @@ function App() {
     return () => {
       isMounted = false;
     };
-  }, [auth.token, fetchChats]);
+  }, [fetchChats]);
 
   useEffect(() => {
     if (isLoading) {
@@ -257,7 +197,7 @@ function App() {
     try {
       setError("");
 
-      const response = await axios.post(`${API_BASE_URL}/chat`, {});
+      const response = await axios.post(`${API_BASE_URL}/chat`);
 
       if (response.data.success) {
         const newChat = response.data.data;
@@ -274,9 +214,7 @@ function App() {
       }
     } catch (err) {
       console.error("Error creating chat:", err.response?.data || err.message);
-      setError(
-        err.response?.data?.message || "Failed to create a new chat.",
-      );
+      setError("Failed to create a new chat.");
     }
   };
 
@@ -458,17 +396,6 @@ function App() {
     }
   };
 
-  if (!auth.token) {
-    return (
-      <AuthPage
-        apiBaseUrl={API_BASE_URL}
-        onAuthSuccess={handleAuthSuccess}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-      />
-    );
-  }
-
   if (isInitializing) {
     return (
       <div className="app-loading">
@@ -496,8 +423,6 @@ function App() {
           onMenuClick={handleToggleSidebar}
           theme={theme}
           onToggleTheme={handleToggleTheme}
-          user={auth.user}
-          onLogout={handleLogout}
         />
 
         {error && <div className="error-message">{error}</div>}
