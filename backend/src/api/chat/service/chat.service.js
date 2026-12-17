@@ -88,36 +88,79 @@ async function getMessageById(messageId) {
   };
 }
 
-// Generate an answer using Gemini
+const FALLBACK_MODELS = [
+  GEMINI_MODEL,
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+  "gemini-2.5-flash-lite",
+].filter((model, index, arr) => model && arr.indexOf(model) === index);
+
+function isTemporaryOverloadError(err) {
+  const status = err?.status || err?.code;
+  const msg = String(err?.message || "");
+  return (
+    status === 503 ||
+    status === 429 ||
+    msg.includes("503") ||
+    msg.includes("UNAVAILABLE") ||
+    msg.includes("high demand")
+  );
+}
+
+// Generate an answer using Gemini with automatic fallback on 503/overload
 async function generateAssistantAnswer({ historyRows, question }) {
   const formattedHistory = historyRows.map((row) => ({
     role: row.role === "assistant" ? "model" : "user",
     parts: [{ text: row.content }],
   }));
 
-  const chat = geminiClient.chats.create({
-    model: GEMINI_MODEL,
-    config: {
-      temperature: 0.7,
-      maxOutputTokens: 1024,
-    },
-    history: formattedHistory,
-  });
+  let lastError = null;
 
-  const result = await chat.sendMessage({
-    message: question,
-  });
+  for (let i = 0; i < FALLBACK_MODELS.length; i++) {
+    const model = FALLBACK_MODELS[i];
+    try {
+      const chat = geminiClient.chats.create({
+        model,
+        config: {
+          temperature: 0.7,
+          maxOutputTokens: 1024,
+        },
+        history: formattedHistory,
+      });
 
-  const text = result.text;
+      const result = await chat.sendMessage({
+        message: question,
+      });
 
-  if (!text) {
-    throw new Error("Gemini returned an empty response.");
+      const text = result.text;
+
+      if (!text) {
+        throw new Error("Gemini returned an empty response.");
+      }
+
+      return {
+        text,
+        totalToken: result.usageMetadata?.totalTokenCount || 0,
+      };
+    } catch (err) {
+      lastError = err;
+      if (isTemporaryOverloadError(err) && i < FALLBACK_MODELS.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        continue;
+      }
+      break;
+    }
   }
 
-  return {
-    text,
-    totalToken: result.usageMetadata?.totalTokenCount || 0,
-  };
+  if (isTemporaryOverloadError(lastError)) {
+    const friendly = new Error(
+      "The AI model is temporarily experiencing high demand. Please try sending your message again in a few seconds.",
+    );
+    friendly.status = 503;
+    throw friendly;
+  }
+
+  throw lastError;
 }
 
 // Main conversation service
