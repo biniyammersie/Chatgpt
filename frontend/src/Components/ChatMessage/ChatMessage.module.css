@@ -95,10 +95,6 @@
   color: var(--text-primary);
 }
 
-.deleteActionBtn:hover {
-  color: #f87171;
-}
-
 .editBox {
   display: flex;
   flex-direction: column;

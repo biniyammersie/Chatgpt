@@ -7,7 +7,6 @@ export default function MessageList({
   isLoading,
   messagesEndRef,
   onEditMessage,
-  onDeleteMessage,
   onCopyMessage,
 }) {
   return (
@@ -24,7 +23,6 @@ export default function MessageList({
             role={msg.role}
             content={msg.content}
             onEditMessage={onEditMessage}
-            onDeleteMessage={onDeleteMessage}
             onCopyMessage={onCopyMessage}
           />
         ))

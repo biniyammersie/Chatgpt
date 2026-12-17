@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Bot, Copy, Check, Pencil, Trash2 } from 'lucide-react';
+import { User, Bot, Copy, Check, Pencil } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from "react-syntax-highlighter/dist/cjs/styles/prism/index.js";
@@ -34,7 +34,6 @@ export default function ChatMessage({
   role,
   content,
   onEditMessage,
-  onDeleteMessage,
   onCopyMessage,
 }) {
   const [copied, setCopied] = useState(false);
@@ -179,19 +178,6 @@ export default function ChatMessage({
               >
                 <Pencil size={14} />
                 <span>Edit</span>
-              </button>
-            )}
-
-            {isPersisted && onDeleteMessage && (
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
-                onClick={() => onDeleteMessage(messageId)}
-                aria-label="Delete message"
-                title="Delete message"
-              >
-                <Trash2 size={14} />
-                <span>Delete</span>
               </button>
             )}
           </div>

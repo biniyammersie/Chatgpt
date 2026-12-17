@@ -348,29 +348,6 @@ function App() {
     }
   };
 
-  const handleDeleteMessage = async (messageId) => {
-    if (!currentChatId || !messageId) return;
-
-    try {
-      const response = await axios.delete(
-        `${API_BASE_URL}/chat/${currentChatId}/conversations/${messageId}`,
-      );
-
-      if (response.data.success) {
-        setConversations((previous) =>
-          previous.filter((item) => item.id !== messageId),
-        );
-        setToast({ message: "Message deleted", position: null });
-      }
-    } catch (err) {
-      console.error("Error deleting message:", err.response?.data || err.message);
-      setToast({
-        message: "Couldn't delete that message — try again.",
-        position: null,
-      });
-    }
-  };
-
   const handleCopyMessage = () => {
     setToast({ message: "Copied to clipboard", position: null });
   };
@@ -444,7 +421,6 @@ function App() {
           isLoading={isLoading}
           messagesEndRef={messagesEndRef}
           onEditMessage={handleEditMessage}
-          onDeleteMessage={handleDeleteMessage}
           onCopyMessage={handleCopyMessage}
         />
 
