@@ -10,7 +10,10 @@ import Toast from "./Components/Toast/Toast.jsx";
 
 import "./App.css";
 
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
+const rawApiUrl = (import.meta.env.VITE_API_URL || "http://localhost:3888")
+  .trim()
+  .replace(/\/$/, "");
+const API_BASE_URL = `${rawApiUrl}/api`;
 
 function App() {
   const [conversations, setConversations] = useState([]);
@@ -396,14 +399,6 @@ function App() {
     }
   };
 
-  if (isInitializing) {
-    return (
-      <div className="app-loading">
-        <p>Loading your chats...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="app">
       <Sidebar
@@ -425,6 +420,13 @@ function App() {
           onToggleTheme={handleToggleTheme}
         />
 
+        {isInitializing && (
+          <div className="initializing-banner" role="status" aria-live="polite">
+            <span className="loading-spinner" aria-hidden="true" />
+            <span>Loading your chats...</span>
+          </div>
+        )}
+
         {error && <div className="error-message">{error}</div>}
 
         <MessageList
@@ -437,7 +439,7 @@ function App() {
 
         <ChatInput
           handleSendMessage={handleSendMessage}
-          isLoading={isLoading}
+          isLoading={isLoading || isInitializing}
         />
       </div>
 
