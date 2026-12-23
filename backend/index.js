@@ -48,14 +48,64 @@ app.use("/api", mainRouter);
 // Final middleware for error handling
 app.use(errorHandler);
 
+async function ensureColumnExists(tableName, columnName, columnDefinition) {
+  const [cols] = await db.execute(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND COLUMN_NAME = ?`,
+    [tableName, columnName],
+  );
+
+  if (cols.length === 0) {
+    await db.execute(
+      `ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnDefinition}`,
+    );
+  }
+}
+
 async function ensureTablesExist() {
   await db.execute(`
-    CREATE TABLE IF NOT EXISTS chats (
+    CREATE TABLE IF NOT EXISTS users (
       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-      title VARCHAR(255) NOT NULL DEFAULT 'New chat',
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      is_guest BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  await ensureColumnExists("users", "name", "VARCHAR(100) NOT NULL DEFAULT 'User'");
+  await ensureColumnExists("users", "password_hash", "VARCHAR(255) NOT NULL DEFAULT ''");
+  await ensureColumnExists("users", "is_guest", "BOOLEAN NOT NULL DEFAULT FALSE");
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS chats (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NULL,
+      title VARCHAR(255) NOT NULL DEFAULT 'New chat',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_chats_user_id (user_id)
+    )
+  `);
+
+  const [userIdCol] = await db.execute(`
+    SELECT COLUMN_NAME
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'chats'
+      AND COLUMN_NAME = 'user_id'
+  `);
+
+  if (userIdCol.length === 0) {
+    await db.execute(`
+      ALTER TABLE chats
+      ADD COLUMN user_id BIGINT UNSIGNED NULL AFTER id,
+      ADD INDEX idx_chats_user_id (user_id)
+    `);
+  }
 
   await db.execute(`
     CREATE TABLE IF NOT EXISTS conversations (
