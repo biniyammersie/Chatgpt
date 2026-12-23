@@ -167,3 +167,31 @@ body {
     font-size: 0.875rem;
     text-align: center;
 }
+
+.mode-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 6px 16px;
+    background-color: rgba(16, 163, 127, 0.12);
+    border-bottom: 1px solid rgba(16, 163, 127, 0.25);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+}
+
+.mode-clear-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.mode-clear-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}

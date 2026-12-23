@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Bot, Copy, Check, Pencil } from 'lucide-react';
+import { User, Bot, Copy, Check, Pencil, RotateCcw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from "react-syntax-highlighter/dist/cjs/styles/prism/index.js";
@@ -33,8 +33,10 @@ export default function ChatMessage({
   messageId,
   role,
   content,
+  isLastAssistant = false,
   onEditMessage,
   onCopyMessage,
+  onRegenerate,
 }) {
   const [copied, setCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -178,6 +180,19 @@ export default function ChatMessage({
               >
                 <Pencil size={14} />
                 <span>Edit</span>
+              </button>
+            )}
+
+            {isLastAssistant && isPersisted && onRegenerate && (
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={onRegenerate}
+                aria-label="Regenerate response"
+                title="Regenerate response"
+              >
+                <RotateCcw size={14} />
+                <span>Regenerate</span>
               </button>
             )}
           </div>

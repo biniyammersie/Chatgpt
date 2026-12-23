@@ -1,9 +1,20 @@
 import { useState, useRef, useEffect } from 'react';
-import { Plus, Mic, ArrowUp, X, Paperclip } from 'lucide-react';
+import { Plus, Mic, ArrowUp, X, Paperclip, Square } from 'lucide-react';
 import styles from './ChatInput.module.css';
 
-export default function ChatInput({ handleSendMessage, isLoading }) {
+export default function ChatInput({
+  handleSendMessage,
+  isLoading,
+  prefill,
+  onStopGenerating,
+}) {
   const [input, setInput] = useState('');
+
+  useEffect(() => {
+    if (prefill?.text !== undefined) {
+      setInput(prefill.text);
+    }
+  }, [prefill]);
   // ADDED: state for the file-attach and voice-input features
   const [attachedFile, setAttachedFile] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -135,7 +146,17 @@ export default function ChatInput({ handleSendMessage, isLoading }) {
           disabled={isLoading}
         />
 
-        {input.trim() || attachedFile ? (
+        {isLoading && onStopGenerating ? (
+          <button
+            type="button"
+            className={styles.submitBtn}
+            onClick={onStopGenerating}
+            aria-label="Stop generating"
+            title="Stop generating"
+          >
+            <Square size={14} fill="currentColor" />
+          </button>
+        ) : input.trim() || attachedFile ? (
           <button type="submit" className={styles.submitBtn} disabled={isLoading}>
             <ArrowUp size={18} />
           </button>
