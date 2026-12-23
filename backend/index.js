@@ -12,28 +12,9 @@ const PORT = process.env.PORT || 3888;
 app.use(express.json());
 // app.use(express.urlencoded({ extended: true }));
 
-// Allow requests from local dev ports, FRONTEND_URL env, and Vercel deployments
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  ...(process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",").map((url) => url.trim().replace(/\/$/, ""))
-    : []),
-];
-
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        origin.endsWith(".vercel.app")
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error(`Not allowed by CORS: ${origin}`));
-      }
-    },
+    origin: true,
     credentials: true,
   }),
 );

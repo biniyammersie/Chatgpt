@@ -19,17 +19,23 @@ const MODE_LABELS = {
 
 import "./App.css";
 
-const defaultApiUrl =
+const isLocalhost =
   typeof window !== "undefined" &&
   (window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3888"
-    : "https://chatgpt-2-60rf.onrender.com";
+    window.location.hostname === "127.0.0.1");
 
-const rawApiUrl = (import.meta.env.VITE_API_URL || defaultApiUrl)
+const envApiUrl = (import.meta.env.VITE_API_URL || "")
   .trim()
   .replace(/\/$/, "");
-const API_BASE_URL = `${rawApiUrl}/api`;
+
+const resolvedApiUrl =
+  envApiUrl && (isLocalhost || !envApiUrl.includes("localhost"))
+    ? envApiUrl
+    : isLocalhost
+      ? "http://localhost:3888"
+      : "https://chatgpt-2-60rf.onrender.com";
+
+const API_BASE_URL = `${resolvedApiUrl}/api`;
 
 function App() {
   const [authToken, setAuthToken] = useState(
