@@ -143,6 +143,19 @@ function App() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
+  useEffect(() => {
+    const interceptorId = axios.interceptors.response.use(
+      (response) => response,
+      (err) => {
+        if (err.response?.status === 401 && authToken) {
+          handleSignOut();
+        }
+        return Promise.reject(err);
+      },
+    );
+    return () => axios.interceptors.response.eject(interceptorId);
+  }, [authToken, handleSignOut]);
+
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -318,8 +331,9 @@ function App() {
         closeSidebarOnMobile();
       }
     } catch (err) {
+      if (err.response?.status === 401) return;
       console.error("Error creating chat:", err.response?.data || err.message);
-      setError("Failed to create a new chat.");
+      setError(err.response?.data?.message || "Failed to create a new chat.");
     }
   };
 
