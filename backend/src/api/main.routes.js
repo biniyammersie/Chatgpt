@@ -1,17 +1,14 @@
 import express from 'express';
+import authRouter from './auth/auth.routes.js';
 import chatRouter from './chat/chat.routes.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
 
-const mainRouter=express.Router();
+const mainRouter = express.Router();
 
-// if api/chat --> will go through this
-// mainRouter.use("/chat", (req, res)=>{
-// res.send('chat api');
-// });
+// api/auth
+mainRouter.use("/auth", authRouter);
 
-// api/chat
-mainRouter.use("/chat", chatRouter);
+// api/chat (protected: each user only sees their own chats)
+mainRouter.use("/chat", requireAuth, chatRouter);
 
-// api/admin
-// mainRouter.use("/admin", adminRouter);
-
-export default mainRouter
+export default mainRouter;
