@@ -52,9 +52,13 @@ function App() {
   const [isAppsOpen, setIsAppsOpen] = useState(false);
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [activeMode, setActiveMode] = useState("default");
-  const [selectedModel, setSelectedModel] = useState(
-    () => localStorage.getItem("selectedModel") || "gemini-2.5-flash-lite",
-  );
+  const [selectedModel, setSelectedModel] = useState(() => {
+    const saved = localStorage.getItem("selectedModel");
+    if (!saved || saved === "gemini-2.5-flash-lite" || saved === "gemini-2.0-flash") {
+      return "gemini-3.5-flash-lite";
+    }
+    return saved;
+  });
   const [prefill, setPrefill] = useState(null);
   const [projects, setProjects] = useState([]);
   const [toast, setToast] = useState({ message: "", position: null });

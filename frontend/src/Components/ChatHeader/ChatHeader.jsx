@@ -4,17 +4,17 @@ import styles from "./ChatHeader.module.css";
 
 const MODEL_OPTIONS = [
   {
-    id: "gemini-2.5-flash-lite",
+    id: "gemini-3.5-flash-lite",
     label: "ChatGPT Fast",
     description: "Quick everyday answers",
   },
   {
-    id: "gemini-2.5-flash",
+    id: "gemini-3.5-flash",
     label: "ChatGPT Balanced",
     description: "Best for reasoning & coding",
   },
   {
-    id: "gemini-2.0-flash",
+    id: "gemini-2.5-flash",
     label: "ChatGPT Classic",
     description: "Reliable general assistant",
   },
@@ -35,7 +35,7 @@ export default function ChatHeader({
   onToggleTheme,
   user,
   onSignOut,
-  selectedModel = "gemini-2.5-flash-lite",
+  selectedModel = "gemini-3.5-flash-lite",
   onSelectModel,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);

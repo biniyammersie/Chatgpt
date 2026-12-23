@@ -1,7 +1,7 @@
 import db from "../../../../db/db.config.js";
 import { GoogleGenAI } from "@google/genai";
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const geminiClient = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -126,18 +126,22 @@ async function getMessageById(messageId) {
 
 const FALLBACK_MODELS = [
   GEMINI_MODEL,
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
   "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-2.5-flash-lite",
 ].filter((model, index, arr) => model && arr.indexOf(model) === index);
 
-function isTemporaryOverloadError(err) {
+function isModelUnavailableOrOverloaded(err) {
   const status = err?.status || err?.code;
   const msg = String(err?.message || "");
   return (
     status === 503 ||
     status === 429 ||
+    status === 404 ||
     msg.includes("503") ||
+    msg.includes("404") ||
+    msg.includes("NOT_FOUND") ||
+    msg.includes("no longer available") ||
     msg.includes("UNAVAILABLE") ||
     msg.includes("high demand")
   );
@@ -202,17 +206,17 @@ async function generateAssistantAnswer({
       };
     } catch (err) {
       lastError = err;
-      if (isTemporaryOverloadError(err) && i < modelsToTry.length - 1) {
-        await new Promise((resolve) => setTimeout(resolve, 800));
+      if (isModelUnavailableOrOverloaded(err) && i < modelsToTry.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
         continue;
       }
       break;
     }
   }
 
-  if (isTemporaryOverloadError(lastError)) {
+  if (isModelUnavailableOrOverloaded(lastError)) {
     const friendly = new Error(
-      "The AI model is temporarily experiencing high demand. Please try sending your message again in a few seconds.",
+      "The AI model is temporarily unavailable or experiencing high demand. Please try sending your message again in a few seconds.",
     );
     friendly.status = 503;
     throw friendly;
