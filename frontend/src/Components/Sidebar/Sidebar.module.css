@@ -83,6 +83,63 @@
   background-color: var(--bg-hover);
 }
 
+.itemActive {
+  background-color: var(--bg-hover);
+  font-weight: 600;
+}
+
+.modeDot {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-color);
+}
+
+.badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.renameInput {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-color);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.chatActionBtn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.chatItem:hover .chatActionBtn,
+.chatActionBtn:focus-visible {
+  opacity: 1;
+}
+
+.chatActionBtn:hover {
+  color: var(--text-primary);
+}
+
 /* ADDED: styles for the real chat list rendered below the nav items */
 .chatList {
   margin-top: 12px;

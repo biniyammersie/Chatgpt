@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   MessageSquare,
   Search,
@@ -9,32 +10,48 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Trash2,
+  Pencil,
 } from "lucide-react";
 import styles from "./Sidebar.module.css";
 
-// ADDED: nav items that don't have a real feature behind them yet.
-// Centralized here so it's obvious what's a stub vs. what's wired up.
-const COMING_SOON_ITEMS = [
+const MODE_ITEMS = [
   { key: "images", label: "Images", Icon: ImageIcon },
-  { key: "apps", label: "Apps", Icon: LayoutGrid },
   { key: "deep-research", label: "Deep research", Icon: Microscope },
   { key: "codex", label: "Codex", Icon: Code2 },
-  { key: "projects", label: "Projects", Icon: FolderKanban },
 ];
 
-// CHANGED: Sidebar now accepts callbacks/state from App instead of rendering
-// dead `<a href="#">` links, plus the list of real chats for the sidebar.
 export default function Sidebar({
   collapsed,
   onToggleCollapse,
   onNewChat,
   onSearchClick,
-  onComingSoon,
+  activeMode = "default",
+  onSelectMode,
+  onOpenApps,
+  onOpenProjects,
+  projectsCount = 0,
   chats = [],
   currentChatId,
   onSelectChat,
+  onRenameChat,
   onDeleteChat,
 }) {
+  const [editingChatId, setEditingChatId] = useState(null);
+  const [draftTitle, setDraftTitle] = useState("");
+
+  const handleStartRename = (e, chat) => {
+    e.stopPropagation();
+    setEditingChatId(chat.id);
+    setDraftTitle(chat.title);
+  };
+
+  const handleCommitRename = async (chatId) => {
+    const trimmed = draftTitle.trim();
+    setEditingChatId(null);
+    if (trimmed && onRenameChat) {
+      await onRenameChat(chatId, trimmed);
+    }
+  };
   return (
     <>
       {/* ADDED: mobile-only backdrop; only visually shown under 768px via CSS */}
@@ -94,22 +111,38 @@ export default function Sidebar({
               <span>Search chats</span>
             </button>
 
-            {COMING_SOON_ITEMS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={styles.item}
-                onClick={(e) =>
-                  onComingSoon(
-                    item.label,
-                    e.currentTarget.getBoundingClientRect(),
-                  )
-                }
-              >
-                <item.Icon size={18} />
-                <span>{item.label}</span>
-              </button>
-            ))}
+            {MODE_ITEMS.map((item) => {
+              const isActive = activeMode === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`${styles.item} ${isActive ? styles.itemActive : ""}`}
+                  onClick={() => onSelectMode(isActive ? "default" : item.key)}
+                >
+                  <item.Icon size={18} />
+                  <span>{item.label}</span>
+                  {isActive && <span className={styles.modeDot} />}
+                </button>
+              );
+            })}
+
+            <button type="button" className={styles.item} onClick={onOpenApps}>
+              <LayoutGrid size={18} />
+              <span>Apps</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.item}
+              onClick={onOpenProjects}
+            >
+              <FolderKanban size={18} />
+              <span>Projects</span>
+              {projectsCount > 0 && (
+                <span className={styles.badge}>{projectsCount}</span>
+              )}
+            </button>
           </nav>
         )}
 
@@ -124,26 +157,55 @@ export default function Sidebar({
                   chat.id === currentChatId ? styles.chatItemActive : ""
                 }`}
               >
-                <button
-                  type="button"
-                  className={styles.chatItemLabel}
-                  onClick={() => onSelectChat(chat.id)}
-                  title={chat.title}
-                >
-                  {chat.title}
-                </button>
-                <button
-                  type="button"
-                  className={styles.chatDeleteBtn}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteChat(chat.id, chat.title);
-                  }}
-                  aria-label={`Delete "${chat.title}"`}
-                  title="Delete chat"
-                >
-                  <Trash2 size={14} />
-                </button>
+                {editingChatId === chat.id ? (
+                  <input
+                    type="text"
+                    className={styles.renameInput}
+                    value={draftTitle}
+                    onChange={(e) => setDraftTitle(e.target.value)}
+                    onBlur={() => handleCommitRename(chat.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleCommitRename(chat.id);
+                      } else if (e.key === "Escape") {
+                        setEditingChatId(null);
+                      }
+                    }}
+                    autoFocus
+                  />
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={styles.chatItemLabel}
+                      onClick={() => onSelectChat(chat.id)}
+                      title={chat.title}
+                    >
+                      {chat.title}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.chatActionBtn}
+                      onClick={(e) => handleStartRename(e, chat)}
+                      aria-label={`Rename "${chat.title}"`}
+                      title="Rename chat"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.chatDeleteBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteChat(chat.id, chat.title);
+                      }}
+                      aria-label={`Delete "${chat.title}"`}
+                      title="Delete chat"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </>
+                )}
               </div>
             ))}
           </div>
